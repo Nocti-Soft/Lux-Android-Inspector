@@ -85,7 +85,7 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
         hasSelection = node != null
         updateVisibility()
         if (node == null) return
-        content.addView(label("Properties · ${node.label}", 15f, true).apply {
+        content.addView(label(node.label, 15f, true).apply {
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         })
@@ -107,10 +107,10 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
             content.addView(label("Text", 14f, true).apply { setPadding(0, dp(12), 0, dp(2)) })
             text.origin?.let { content.addView(label(it, 11f, true)) }
             propertyRow("Font size", text.fontSize)
-            propertyRow("Font family", text.fontFamily)
             propertyRow("Font weight", text.fontWeight)
             propertyRow("Font style", text.fontStyle)
             propertyRow("Letter spacing", text.letterSpacing)
+            propertyRow("Font family", text.fontFamily)
         }
         content.addView(label("Colors", 14f, true).apply { setPadding(0, dp(12), 0, dp(2)) })
         val unavailable = ColorValue.Unavailable("Color snapshot unavailable")

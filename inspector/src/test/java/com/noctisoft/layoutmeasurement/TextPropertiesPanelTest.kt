@@ -54,15 +54,15 @@ class TextPropertiesPanelTest {
         assertTrue(rows.toString(), "Italic" in rows)
         assertTrue(rows.toString(), "0.020 em" in rows)
         assertTrue(rows.toString(), "#FF123456" in rows)
-        assertTrue(rows.any { it.startsWith("Properties ·") })
+        assertTrue(view.javaClass.simpleName in rows)
     }
 
-    @Test fun `XML text properties show Colors immediately after the letter spacing value`() {
-        assertColorsFollowLetterSpacing(Source.XML)
+    @Test fun `XML text properties show font family immediately after letter spacing`() {
+        assertFamilyFollowsLetterSpacing(Source.XML)
     }
 
-    @Test fun `Compose text properties show Colors immediately after the letter spacing value`() {
-        assertColorsFollowLetterSpacing(Source.COMPOSE)
+    @Test fun `Compose text properties show font family immediately after letter spacing`() {
+        assertFamilyFollowsLetterSpacing(Source.COMPOSE)
     }
 
     @Test fun `non-text views omit typography rather than borrowing child or parent values`() {
@@ -70,7 +70,7 @@ class TextPropertiesPanelTest {
         val rows = render(view)
         assertFalse("Font size" in rows)
         assertTrue("#FF112233" in rows)
-        assertTrue(rows.any { it.startsWith("Properties ·") })
+        assertTrue(view.javaClass.simpleName in rows)
     }
 
     @Test fun `partial text size override is Mixed but unchanged style is not`() {
@@ -139,7 +139,7 @@ class TextPropertiesPanelTest {
         assertFalse(rows.any { it.contains("private content") })
     }
 
-    private fun assertColorsFollowLetterSpacing(source: Source) {
+    private fun assertFamilyFollowsLetterSpacing(source: Source) {
         val panel = ColorDetailsPanel(context)
         panel.render(CapturedNode(
             label = "Text target",
@@ -157,9 +157,9 @@ class TextPropertiesPanelTest {
         val spacingIndex = rows.indexOf("Letter spacing")
         assertTrue("Missing letter spacing: $rows", spacingIndex >= 0)
         assertEquals(
-            "Colors should follow the letter spacing value without an explanatory note for $source",
-            listOf("Letter spacing", "0.020 em", "Colors", "Text color"),
-            rows.drop(spacingIndex).take(4),
+            "Font family should follow letter spacing before Colors for $source",
+            listOf("Letter spacing", "0.020 em", "Font family", "monospace", "Colors", "Text color"),
+            rows.drop(spacingIndex).take(6),
         )
     }
 

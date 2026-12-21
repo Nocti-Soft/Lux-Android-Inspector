@@ -86,7 +86,7 @@ class ViewSizePropertiesPanelTest {
         assertEquals("61.5dp (123px)", valueAfter(labels(panel), "Height"))
     }
 
-    @Test fun `size precedes typography and Colors still immediately follows letter spacing`() {
+    @Test fun `size precedes typography and font family ends typography`() {
         val panel = ColorDetailsPanel(context)
         panel.render(CapturedNode("text", Bounds(0, 0, 200, 100), Source.XML,
             textProperties = TextProperties(
@@ -100,8 +100,8 @@ class ViewSizePropertiesPanelTest {
         assertTrue("Missing Size section: $rows", rows.indexOf("Size") >= 0)
         assertEquals(listOf("Size", "Width", "100.0dp (200px)", "Height", "50.0dp (100px)", "Text"),
             rows.drop(rows.indexOf("Size")).take(6))
-        assertEquals(listOf("Letter spacing", "0.020 em", "Colors", "Text color"),
-            rows.drop(rows.indexOf("Letter spacing")).take(4))
+        assertEquals(listOf("Letter spacing", "0.020 em", "Font family", "monospace", "Colors", "Text color"),
+            rows.drop(rows.indexOf("Letter spacing")).take(6))
     }
 
     @Test fun `size remains a snapshot until selecting the resized view again`() {
