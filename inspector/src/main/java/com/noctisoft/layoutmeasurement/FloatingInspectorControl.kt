@@ -28,6 +28,7 @@ internal class FloatingInspectorControl(context: Context) : FrameLayout(context)
     var onModeSelected: (MeasureMode) -> Unit = {}
     var onStopRequested: () -> Unit = {}
     var onHideRequested: () -> Unit = {}
+    var onPropertiesSizeRequested: () -> Unit = {}
     var onNotificationControlsRequested: () -> Unit = {}
     var onExpandRequested: () -> Unit = {}
     var onCollapseRequested: () -> Unit = {}
@@ -350,6 +351,7 @@ internal class FloatingInspectorControl(context: Context) : FrameLayout(context)
             orientation = LinearLayout.VERTICAL
             visibility = GONE
             addView(settingsButton("Back", R.drawable.ic_inspector_back) { showMainPanel(); positionMenu() })
+            addView(settingsButton("Properties Size", R.drawable.ic_inspector_size) { onPropertiesSizeRequested() })
             hideButton = settingsButton("Hide Inspector", R.drawable.ic_inspector_eye_off) {
                 if (renderedCanHide) onHideRequested()
             }

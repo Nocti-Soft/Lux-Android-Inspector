@@ -57,6 +57,8 @@ With your app open, **shake the device** or tap its **Layout Inspector notificat
 | **Ruler** | Drag between two points to measure their distance. |
 | **Bounds** | Show component outlines; tap to refresh after a layout change. |
 
+**Settings → Properties Size** lets you choose Compact (260 × 240 dp, default), Medium (300 × 360 dp), or Large (360 × 480 dp), or enter a custom width and height (minimum 180 × 140 dp). Tap **Apply** to save. The panel fits the available window without changing your saved dimensions.
+
 **Move the Properties panel by dragging its header.** Scroll inside the panel to see more values, tap a color code to copy it, or tap **×** to close it.
 
 Choose **Stop Inspector** before scrolling, pressing buttons, or interacting with your app. To restore controls hidden through **Settings → Hide Inspector**, use the notification rather than shaking.

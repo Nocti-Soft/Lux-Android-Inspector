@@ -1,6 +1,7 @@
 package com.noctisoft.layoutmeasurement
 
 import android.content.Context
+import android.util.Size
 
 object FloatingPlacementCodec {
     fun encode(placement: FloatingPlacement): String {
@@ -24,6 +25,15 @@ class InspectorPlacementStore(context: Context) {
         "layout_measurement_inspector",
         Context.MODE_PRIVATE,
     )
+
+    internal var panelSize: Size
+        get() {
+            val default = ColorDetailsPanel.DEFAULT_SIZE_DP
+            return Size(preferences.getInt("panel_width_dp", default.width), preferences.getInt("panel_height_dp", default.height))
+        }
+        set(value) {
+            preferences.edit().putInt("panel_width_dp", value.width).putInt("panel_height_dp", value.height).apply()
+        }
 
     fun load(): FloatingPlacement =
         FloatingPlacementCodec.decode(preferences.getString(KEY_PLACEMENT, null))

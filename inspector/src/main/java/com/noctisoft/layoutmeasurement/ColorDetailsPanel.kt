@@ -3,6 +3,7 @@ package com.noctisoft.layoutmeasurement
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.util.Size
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -24,8 +25,7 @@ import kotlin.math.hypot
 /** A bounded native readout; only an explicit tap on a known code writes the clipboard. */
 internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
     companion object {
-        const val MAX_WIDTH_DP = 260
-        const val MAX_HEIGHT_DP = 240
+        val DEFAULT_SIZE_DP = Size(260, 240)
     }
     var onDismissRequested: () -> Unit = {}
     var onDragBy: (Float, Float) -> Unit = { _, _ -> }
@@ -35,8 +35,8 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
         isClickable = true
     }
     private val dragHandle = DragHandle(context)
-    private var maximumWidth = dp(MAX_WIDTH_DP)
-    private var maximumHeight = dp(MAX_HEIGHT_DP)
+    private var maximumWidth = dp(DEFAULT_SIZE_DP.width)
+    private var maximumHeight = dp(DEFAULT_SIZE_DP.height)
     private var hasSelection = false
 
     init {
@@ -72,8 +72,8 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
     }
 
     fun setMaximumSize(width: Int, height: Int) {
-        maximumWidth = width.coerceIn(0, dp(MAX_WIDTH_DP))
-        maximumHeight = height.coerceIn(0, dp(MAX_HEIGHT_DP))
+        maximumWidth = width.coerceAtLeast(0)
+        maximumHeight = height.coerceAtLeast(0)
         updateVisibility()
         requestLayout()
     }

@@ -21,6 +21,7 @@ class InspectorOverlay(
     private val canvas = MeasureCanvas(context)
     private val controls = FloatingInspectorControl(context)
     private val colorPanel = ColorDetailsPanel(context)
+    private var sizeDialog: android.app.AlertDialog? = null
     private var renderedMode = InspectorController.mode
     private var lastSafeInsets = Insets.NONE
     private var appliedSafeArea: SafeArea? = null
@@ -83,6 +84,13 @@ class InspectorOverlay(
         onHideRequested = {
             if (NotificationTrigger.isRecoveryAvailable(context)) InspectorController.hideControls()
         }
+        onPropertiesSizeRequested = {
+            InspectorController.collapseControls()
+            sizeDialog = showPropertiesSizeDialog(context, placementStore.panelSize) { size ->
+                placementStore.panelSize = size
+                resizePanel()
+            }.apply { setOnDismissListener { sizeDialog = null } }
+        }
         onNotificationControlsRequested = { NotificationTrigger.openNotificationControls(context) }
         onExpandRequested = { InspectorController.expandControls() }
         onCollapseRequested = { InspectorController.collapseControls() }
@@ -126,10 +134,18 @@ class InspectorOverlay(
         val gapY = (12 * density).roundToInt().coerceAtMost(safeArea.height.coerceAtLeast(0) / 2)
         panelSafeArea = SafeArea(safeArea.left + gapX, safeArea.top + gapY,
             safeArea.right - gapX, safeArea.bottom - gapY)
-        val panelWidth = panelSafeArea.width.coerceIn(0, (ColorDetailsPanel.MAX_WIDTH_DP * density).roundToInt())
-        colorPanel.setMaximumSize(panelWidth, panelSafeArea.height.coerceAtLeast(0))
+        resizePanel()
+    }
+
+    private fun resizePanel() {
+        val size = placementStore.panelSize
+        val density = resources.displayMetrics.density
+        val panelWidth = (size.width * density).roundToInt().coerceIn(0, panelSafeArea.width.coerceAtLeast(0))
+        val panelHeight = (size.height * density).roundToInt().coerceIn(0, panelSafeArea.height.coerceAtLeast(0))
+        colorPanel.setMaximumSize(panelWidth, panelHeight)
         colorPanel.layoutParams = (colorPanel.layoutParams as LayoutParams).apply {
             width = panelWidth
+            height = panelHeight
         }
     }
 
@@ -176,6 +192,7 @@ class InspectorOverlay(
     }
 
     override fun onDetachedFromWindow() {
+        sizeDialog?.dismiss()
         InspectorController.removeListener(controllerListener)
         removeCallbacks(syncRunnable)
         canvas.clearSelection()
@@ -184,7 +201,10 @@ class InspectorOverlay(
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (hasWindowFocus) sync()
+        if (hasWindowFocus) {
+            resizePanel()
+            sync()
+        }
     }
 
     private fun sync() {

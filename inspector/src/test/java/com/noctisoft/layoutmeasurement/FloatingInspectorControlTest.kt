@@ -227,7 +227,7 @@ class FloatingInspectorControlTest {
         control.onNotificationControlsRequested = { notificationControls++ }
 
         button(control, "Settings").performClick()
-        assertEquals(listOf("Back", "Hide (notification required)", "Notification Controls"), visibleButtonLabels(control))
+        assertEquals(listOf("Back", "Properties Size", "Hide (notification required)", "Notification Controls"), visibleButtonLabels(control))
         val hide = button(control, "Hide (notification required)")
         assertFalse(hide.isEnabled)
         hide.performClick()

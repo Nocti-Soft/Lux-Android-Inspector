@@ -1,6 +1,10 @@
 package com.noctisoft.layoutmeasurement
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.widget.Button
+import android.widget.EditText
+import org.robolectric.shadows.ShadowAlertDialog
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -36,6 +40,57 @@ class CompactPropertiesPanelTest {
         InspectorController.stopInspection()
         InspectorController.hideControlsForStartup()
         activities.forEach { it.pause().stop().destroy() }
+    }
+
+    private fun openSize(f: Fixture): AlertDialog {
+        InspectorController.revealControls(RevealSource.SHAKE)
+        InspectorController.expandControls()
+        for (label in listOf("Settings", "Properties Size")) {
+            all(f.overlay).filterIsInstance<Button>().single { it.text == label }.performClick()
+        }
+        return ShadowAlertDialog.getLatestAlertDialog()
+    }
+
+    @Test fun `cancel keeps the selected view and original size on the app window`() {
+        val f = fixture()
+        val dialog = openSize(f)
+        val activity = activities.last().get()
+        assertSame(activity.window.decorView, InspectorWindowRoots.topRoot(activity))
+        all(dialog.window!!.decorView).filterIsInstance<Button>().single { it.text.startsWith("Medium") }.performClick()
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        layout(f.host, 420, 840)
+        assertEquals(View.VISIBLE, f.panel.visibility)
+        assertEquals(260 to 240, f.panel.width to f.panel.height)
+    }
+
+    @Test fun `large preset resizes selection and survives reopening the inspector`() {
+        val f = fixture()
+        val dialog = openSize(f)
+        all(dialog.window!!.decorView).filterIsInstance<Button>().single { it.text.startsWith("Large") }.performClick()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        layout(f.host, 420, 840)
+        assertEquals(360 to 480, f.panel.width to f.panel.height)
+        val restored = fixture()
+        assertEquals(360 to 480, restored.panel.width to restored.panel.height)
+    }
+
+    @Test fun `custom dimensions reject invalid input and fit the viewport without losing the requested size`() {
+        val f = fixture()
+        val dialog = openSize(f)
+        val (width, height) = all(dialog.window!!.decorView).filterIsInstance<EditText>()
+        val apply = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        width.setText("0")
+        height.setText("")
+        apply.performClick()
+        assertTrue(dialog.isShowing)
+        assertEquals(260, f.panel.width)
+        width.setText("410")
+        height.setText("390")
+        apply.performClick()
+        layout(f.host, 420, 320)
+        assertEquals(396 to 296, f.panel.width to f.panel.height)
+        layout(f.host, 600, 840)
+        assertEquals(410 to 390, f.panel.width to f.panel.height)
     }
 
     @Test fun `panel is at most 260 by 240 dp without reducing its scrollable content`() {

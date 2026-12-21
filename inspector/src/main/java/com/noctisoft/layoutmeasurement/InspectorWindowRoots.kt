@@ -18,7 +18,7 @@ internal object InspectorWindowRoots {
     fun topRoot(activity: Activity): ViewGroup? {
         val base = activity.window.decorView as? ViewGroup ?: return null
         val roots = globalViews().filterIsInstance<ViewGroup>().filter { root ->
-            root.isAttachedToWindow && root.isShown &&
+            root.isAttachedToWindow && root.isShown && root.tag != InspectorOverlay.TAG &&
                 belongsTo(root, activity, base) && isInspectableWindow(root)
         }
         // Focus is authoritative once Android has dispatched it; registration order is a
