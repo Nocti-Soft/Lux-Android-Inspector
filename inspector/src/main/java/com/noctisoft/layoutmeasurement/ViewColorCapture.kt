@@ -16,7 +16,9 @@ internal object ViewColorCapture {
         } catch (_: LinkageError) {
             ColorValue.Unavailable("Text API unavailable")
         }
-        return ComponentColors(text, drawable.background, drawable.border)
+        return ComponentColors(text, drawable.background, drawable.border).apply {
+            cornerRadiiPx = drawable.radii
+        }
     }
 
     private fun textColor(view: View): ColorValue {

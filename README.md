@@ -53,9 +53,11 @@ With your app open, **shake the device** or tap its **Layout Inspector notificat
 | --- | --- |
 | **Size** | Tap a component to read its width and height in dp and px. |
 | **Gap** | Tap two components to measure their separation or inner-to-outer edge distances. |
-| **Properties** | Tap a component to inspect width and height in dp/px, font size, family, weight, style, letter spacing, and text/background/border colors when available. |
+| **Properties** | Tap a component to inspect width, height, and available rounded corner radii in dp/px, font size, family, weight, style, letter spacing, and text/background/border colors when available. |
 | **Ruler** | Drag between two points to measure their distance. |
 | **Bounds** | Show component outlines; tap to refresh after a layout change. |
+
+**Settings → Properties Size** lets you choose Compact (260 × 240 dp, default), Medium (300 × 360 dp), or Large (360 × 480 dp), or enter a custom width and height (minimum 180 × 140 dp). Tap **Apply** to save. The panel fits the available window without changing your saved dimensions.
 
 **Move the Properties panel by dragging its header.** Scroll inside the panel to see more values, tap a color code to copy it, or tap **×** to close it.
 

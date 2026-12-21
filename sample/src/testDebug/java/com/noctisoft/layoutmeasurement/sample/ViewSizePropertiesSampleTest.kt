@@ -48,6 +48,7 @@ class ViewSizePropertiesSampleTest {
     @Test fun `real Compose selection shows component size alongside typography`() {
         withScreen(ComposeActivity::class.java) { root ->
             val rows = selectAndCheck(root) { it.label == "compose_colors" }
+            assertEquals("12.0dp (12px)", valueAfter(rows, "Corner radius"))
             assertTrue("Font size" in rows)
             assertTrue("#FF25236D" in rows)
         }
@@ -57,7 +58,7 @@ class ViewSizePropertiesSampleTest {
         withScreen(MixedActivity::class.java) { root ->
             val first = selectAndCheck(root) { it.label.endsWith("/xml_button") }
             val second = selectAndCheck(root) { it.label == "island_a" }
-            assertNotEquals(first.first { it.startsWith("Properties ·") }, second.first { it.startsWith("Properties ·") })
+            assertFalse(first.single { it.endsWith("/xml_button") } in second)
             assertEquals(1, second.count { it == "Width" })
             assertEquals(1, second.count { it == "Height" })
         }
@@ -88,7 +89,7 @@ class ViewSizePropertiesSampleTest {
             } finally { event.recycle() }
         }
         val rows = views(overlay).filterIsInstance<TextView>().map { it.text.toString() }
-        assertTrue("Unexpected selection: $rows", "Properties · ${node.label}" in rows)
+        assertTrue("Unexpected selection: $rows", node.label in rows)
         val density = overlay.resources.displayMetrics.density
         assertEquals(Geometry.formatPx(node.bounds.width, density), valueAfter(rows, "Width"))
         assertEquals(Geometry.formatPx(node.bounds.height, density), valueAfter(rows, "Height"))

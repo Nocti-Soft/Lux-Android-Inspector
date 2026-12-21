@@ -3,6 +3,7 @@ package com.noctisoft.layoutmeasurement
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.util.Size
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -24,8 +25,7 @@ import kotlin.math.hypot
 /** A bounded native readout; only an explicit tap on a known code writes the clipboard. */
 internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
     companion object {
-        const val MAX_WIDTH_DP = 260
-        const val MAX_HEIGHT_DP = 240
+        val DEFAULT_SIZE_DP = Size(260, 240)
     }
     var onDismissRequested: () -> Unit = {}
     var onDragBy: (Float, Float) -> Unit = { _, _ -> }
@@ -35,8 +35,8 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
         isClickable = true
     }
     private val dragHandle = DragHandle(context)
-    private var maximumWidth = dp(MAX_WIDTH_DP)
-    private var maximumHeight = dp(MAX_HEIGHT_DP)
+    private var maximumWidth = dp(DEFAULT_SIZE_DP.width)
+    private var maximumHeight = dp(DEFAULT_SIZE_DP.height)
     private var hasSelection = false
 
     init {
@@ -72,8 +72,8 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
     }
 
     fun setMaximumSize(width: Int, height: Int) {
-        maximumWidth = width.coerceIn(0, dp(MAX_WIDTH_DP))
-        maximumHeight = height.coerceIn(0, dp(MAX_HEIGHT_DP))
+        maximumWidth = width.coerceAtLeast(0)
+        maximumHeight = height.coerceAtLeast(0)
         updateVisibility()
         requestLayout()
     }
@@ -85,7 +85,7 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
         hasSelection = node != null
         updateVisibility()
         if (node == null) return
-        content.addView(label("Properties · ${node.label}", 15f, true).apply {
+        content.addView(label(node.label, 15f, true).apply {
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         })
@@ -94,14 +94,23 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
         val density = resources.displayMetrics.density
         propertyRow("Width", TextPropertyValue.Known(Geometry.formatPx(node.bounds.width, density)))
         propertyRow("Height", TextPropertyValue.Known(Geometry.formatPx(node.bounds.height, density)))
+        node.colors?.cornerRadiiPx?.takeIf { radii -> radii.all { it.isFinite() && it >= 0f } && radii.any { it > 0f } }?.let { radii ->
+            val values = radii.map { px ->
+                if (px == px.toInt().toFloat()) Geometry.formatPx(px.toInt(), density)
+                else "${(px / density * 10).toInt() / 10f}dp (${px}px)"
+            }
+            val radius = values.distinct().singleOrNull() ?: listOf("Top left", "Top right", "Bottom right", "Bottom left")
+                .zip(values).joinToString("\n") { (corner, size) -> "$corner: $size" }
+            propertyRow("Corner radius", TextPropertyValue.Known(radius))
+        }
         node.textProperties?.let { text ->
             content.addView(label("Text", 14f, true).apply { setPadding(0, dp(12), 0, dp(2)) })
             text.origin?.let { content.addView(label(it, 11f, true)) }
             propertyRow("Font size", text.fontSize)
-            propertyRow("Font family", text.fontFamily)
             propertyRow("Font weight", text.fontWeight)
             propertyRow("Font style", text.fontStyle)
             propertyRow("Letter spacing", text.letterSpacing)
+            propertyRow("Font family", text.fontFamily)
         }
         content.addView(label("Colors", 14f, true).apply { setPadding(0, dp(12), 0, dp(2)) })
         val unavailable = ColorValue.Unavailable("Color snapshot unavailable")

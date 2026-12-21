@@ -1,6 +1,9 @@
 package com.noctisoft.layoutmeasurement
 
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.InspectableValue
@@ -25,7 +28,35 @@ internal object ComposeColorCapture {
             modifierColors(modifiers.mapNotNull { it.modifier as? InspectableValue })
         }
         val text = safelyText { textColors(node) }
-        return ComponentColors(text.value, surface.background, surface.border, text.origin)
+        return ComponentColors(text.value, surface.background, surface.border, text.origin).apply {
+            cornerRadiiPx = cornerRadii(node)
+        }
+    }
+
+    private fun cornerRadii(node: SemanticsNode): List<Float>? {
+        try {
+            val layout = node.layoutInfo
+            val modifiers = layout.getModifierInfo()
+            if (modifiers.size > 128) return null
+            val shapes = modifiers.mapNotNull { info ->
+                val modifier = info.modifier as? InspectableValue ?: return@mapNotNull null
+                val name = (modifier.nameFallback ?: modifier.javaClass.simpleName).lowercase()
+                if ("background" !in name && "border" !in name && "clip" !in name) return@mapNotNull null
+                modifier.inspectableElements.take(64).firstOrNull { it.name == "shape" }?.value as? Shape
+            }
+            val shape = shapes.distinct().singleOrNull() ?: return null
+            val outline = shape.createOutline(node.size.toSize(), layout.layoutDirection, layout.density)
+            val rect = (outline as? Outline.Rounded)?.roundRect ?: return null
+            return listOf(rect.topLeftCornerRadius, rect.topRightCornerRadius,
+                rect.bottomRightCornerRadius, rect.bottomLeftCornerRadius).map {
+                if (it.x != it.y) return null
+                it.x
+            }
+        } catch (_: Exception) {
+            return null
+        } catch (_: LinkageError) {
+            return null
+        }
     }
 
     private data class CapturedText(val value: ColorValue, val origin: String? = null)

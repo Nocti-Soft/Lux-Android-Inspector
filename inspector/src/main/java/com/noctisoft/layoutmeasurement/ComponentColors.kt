@@ -9,7 +9,9 @@ data class ComponentColors(
     val border: ColorValue,
     /** Non-null when text belongs to descendants rather than the selected node itself. */
     val textOrigin: String? = null,
-)
+) {
+    internal var cornerRadiiPx: List<Float>? = null
+}
 
 /** Missing information is deliberately not represented by transparent or black. */
 sealed interface ColorValue {

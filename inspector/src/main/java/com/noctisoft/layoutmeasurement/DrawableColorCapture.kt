@@ -14,7 +14,7 @@ import android.graphics.drawable.StateListDrawable
 
 /** Public drawing APIs only: never reflect into Android's hidden drawable fields. */
 internal object DrawableColorCapture {
-    data class Result(val background: ColorValue, val border: ColorValue)
+    data class Result(val background: ColorValue, val border: ColorValue, val radii: List<Float>? = null)
 
     fun capture(drawable: Drawable?, resources: Resources, width: Int, height: Int): Result =
         try {
@@ -67,7 +67,15 @@ internal object DrawableColorCapture {
         }
         val border = recorder.strokeFailure?.let(ColorValue::Unavailable)
             ?: ColorValue.fromColors(recorder.strokes)
-        return Result(fill, border)
+        val radii = if (drawable is GradientDrawable && drawable.shape == GradientDrawable.RECTANGLE) {
+            // Android 7 clones a null array when only a uniform radius is set.
+            val corners = try { drawable.cornerRadii } catch (_: NullPointerException) { null }
+            if (corners == null) List(4) { drawable.cornerRadius }
+            else if (corners.size == 8 && (0..6 step 2).all { corners[it] == corners[it + 1] }) {
+                List(4) { corners[it * 2] }
+            } else null
+        } else null
+        return Result(fill, border, radii)
     }
 
     private val knownWrappers = setOf(
