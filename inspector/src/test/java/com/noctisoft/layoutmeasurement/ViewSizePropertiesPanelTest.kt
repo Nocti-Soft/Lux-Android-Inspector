@@ -3,6 +3,7 @@ package com.noctisoft.layoutmeasurement
 import android.app.Application
 import android.content.res.Configuration
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -18,6 +19,31 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], qualifiers = "xhdpi", application = Application::class)
 class ViewSizePropertiesPanelTest {
     private val context get() = RuntimeEnvironment.getApplication()
+
+    @Test
+    @Config(sdk = [24, 35])
+    fun `rounded background shows radius until a different view is selected`() {
+        val view = View(context).apply {
+            layout(0, 0, 240, 100)
+            background = GradientDrawable().apply { cornerRadius = 24f }
+        }
+        val panel = ColorDetailsPanel(context)
+        panel.render(ViewCapture.captureAll(view, includeColors = true).single())
+        assertEquals("12.0dp (24px)", valueAfter(labels(panel), "Corner radius"))
+        panel.render(ViewCapture.captureAll(View(context).apply { layout(0, 0, 100, 100) }, true).single())
+        assertFalse("Corner radius" in labels(panel))
+    }
+
+    @Test fun `different corner radii are labeled by physical position`() {
+        val view = View(context).apply {
+            layout(0, 0, 240, 100)
+            background = GradientDrawable().apply { cornerRadii = floatArrayOf(8f, 8f, 16f, 16f, 24f, 24f, 0f, 0f) }
+        }
+        val panel = ColorDetailsPanel(context)
+        panel.render(ViewCapture.captureAll(view, true).single())
+        assertEquals("Top left: 4.0dp (8px)\nTop right: 8.0dp (16px)\nBottom right: 12.0dp (24px)\nBottom left: 0.0dp (0px)",
+            valueAfter(labels(panel), "Corner radius"))
+    }
 
     @Test
     @Config(sdk = [24, 28, 35])

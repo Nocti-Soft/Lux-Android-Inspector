@@ -94,6 +94,15 @@ internal class ColorDetailsPanel(context: Context) : LinearLayout(context) {
         val density = resources.displayMetrics.density
         propertyRow("Width", TextPropertyValue.Known(Geometry.formatPx(node.bounds.width, density)))
         propertyRow("Height", TextPropertyValue.Known(Geometry.formatPx(node.bounds.height, density)))
+        node.colors?.cornerRadiiPx?.takeIf { radii -> radii.all { it.isFinite() && it >= 0f } && radii.any { it > 0f } }?.let { radii ->
+            val values = radii.map { px ->
+                if (px == px.toInt().toFloat()) Geometry.formatPx(px.toInt(), density)
+                else "${(px / density * 10).toInt() / 10f}dp (${px}px)"
+            }
+            val radius = values.distinct().singleOrNull() ?: listOf("Top left", "Top right", "Bottom right", "Bottom left")
+                .zip(values).joinToString("\n") { (corner, size) -> "$corner: $size" }
+            propertyRow("Corner radius", TextPropertyValue.Known(radius))
+        }
         node.textProperties?.let { text ->
             content.addView(label("Text", 14f, true).apply { setPadding(0, dp(12), 0, dp(2)) })
             text.origin?.let { content.addView(label(it, 11f, true)) }

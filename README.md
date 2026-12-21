@@ -53,7 +53,7 @@ With your app open, **shake the device** or tap its **Layout Inspector notificat
 | --- | --- |
 | **Size** | Tap a component to read its width and height in dp and px. |
 | **Gap** | Tap two components to measure their separation or inner-to-outer edge distances. |
-| **Properties** | Tap a component to inspect width and height in dp/px, font size, family, weight, style, letter spacing, and text/background/border colors when available. |
+| **Properties** | Tap a component to inspect width, height, and available rounded corner radii in dp/px, font size, family, weight, style, letter spacing, and text/background/border colors when available. |
 | **Ruler** | Drag between two points to measure their distance. |
 | **Bounds** | Show component outlines; tap to refresh after a layout change. |
 

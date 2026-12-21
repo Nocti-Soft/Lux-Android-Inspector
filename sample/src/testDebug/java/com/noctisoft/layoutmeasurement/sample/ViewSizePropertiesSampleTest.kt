@@ -48,6 +48,7 @@ class ViewSizePropertiesSampleTest {
     @Test fun `real Compose selection shows component size alongside typography`() {
         withScreen(ComposeActivity::class.java) { root ->
             val rows = selectAndCheck(root) { it.label == "compose_colors" }
+            assertEquals("12.0dp (12px)", valueAfter(rows, "Corner radius"))
             assertTrue("Font size" in rows)
             assertTrue("#FF25236D" in rows)
         }

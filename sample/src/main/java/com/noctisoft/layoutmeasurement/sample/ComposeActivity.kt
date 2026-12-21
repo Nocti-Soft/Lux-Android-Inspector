@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -45,8 +46,8 @@ fun ComposeScreen() {
         Text(
             "Inspect my properties",
             modifier = Modifier.testTag("compose_colors")
-                .background(Color(0xFFF1EAFE))
-                .border(2.dp, Color(0xFF4F46E5))
+                .background(Color(0xFFF1EAFE), RoundedCornerShape(12.dp))
+                .border(2.dp, Color(0xFF4F46E5), RoundedCornerShape(12.dp))
                 .padding(12.dp),
             color = Color(0xFF25236D),
             fontSize = 18.sp,
